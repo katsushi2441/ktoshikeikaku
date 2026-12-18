@@ -73,6 +73,9 @@ $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 if (strpos($path, $SELF) === 0) { $path = substr($path, strlen($SELF)); }
 $path = '/' . trim(rawurldecode((string)$path), '/');
 $path = $path === '/' ? '' : $path;
+// /sitemaps/<製品>.xml（kurage_web/.htaccess の書き換え）で来たらサイトマップを返す。
+// Google は「<製品>.php/sitemap.xml」の形を一度も取得しなかったため（2026-12-18）。
+if (preg_match('#^/sitemaps/[a-z0-9]+\.xml$#', (string)parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH))) { $path = '/sitemap.xml'; }
 
 // ── 判定 ───────────────────────────────────────────────
 function geocode($q) {
